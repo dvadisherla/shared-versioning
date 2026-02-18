@@ -14,7 +14,7 @@ jobs:
       version: ${{ steps.semver.outputs.version }}
 
     steps:
-    - name: Checkout
+    - name: Checkout full history
       uses: actions/checkout@v4
       with:
         fetch-depth: 0
@@ -27,3 +27,14 @@ jobs:
         major_pattern: "BREAKING CHANGE"
         minor_pattern: "feat"
         patch_pattern: "fix"
+
+    # 🔥 THIS IS THE MISSING PART
+    - name: Create Git Tag (main branch only)
+      if: github.ref == 'refs/heads/main'
+      run: |
+        VERSION=v${{ steps.semver.outputs.version }}
+        echo "Creating tag $VERSION"
+        git config user.name "github-actions"
+        git config user.email "actions@github.com"
+        git tag $VERSION
+        git push origin $VERSION
